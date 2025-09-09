@@ -1,1 +1,7 @@
-/* You can add global styles to this file, and also import other style files */
+/* Tailwind base */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Basic utility button used in templates */
+.btn-primary { @apply px-3 py-1 rounded bg-blue-600 text-white hover:bg-blue-700; }
