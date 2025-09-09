@@ -1,0 +1,31 @@
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-[260px_1fr] grid-rows-[64px_1fr] bg-gray-100">
+  <header class="col-span-2 row-start-1 row-end-2 flex items-center justify-between px-6 bg-white border-b">
+    <div class="flex items-center gap-3">
+      <div class="h-9 w-9 rounded bg-blue-600 text-white grid place-items-center font-bold">TM</div>
+      <div class="font-semibold text-lg">Task Manager</div>
+    </div>
+    <div class="flex items-center gap-3 text-sm">
+      <input placeholder="Search…" class="px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <button class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">New Task</button>
+      <div class="h-8 w-8 rounded-full bg-gray-200"></div>
+    </div>
+  </header>
+
+  <aside class="row-start-2 row-end-3 bg-white border-r hidden lg:block">
+    <div class="p-4 text-xs uppercase text-gray-500">Navigation</div>
+    <ul class="px-2 space-y-1">
+      <li><a routerLink="tasks" routerLinkActive="!bg-blue-50 !text-blue-700" class="flex items-center gap-2 px-3 py-2 rounded text-gray-700 hover:bg-gray-100">📋 <span>Tasks</span></a></li>
+      <li><a routerLink="users" routerLinkActive="!bg-blue-50 !text-blue-700" class="flex items-center gap-2 px-3 py-2 rounded text-gray-700 hover:bg-gray-100">👥 <span>Users</span></a></li>
+      <li><a routerLink="settings" routerLinkActive="!bg-blue-50 !text-blue-700" class="flex items-center gap-2 px-3 py-2 rounded text-gray-700 hover:bg-gray-100">⚙️ <span>Settings</span></a></li>
+    </ul>
+    <div class="p-4 mt-4">
+      <div class="p-3 rounded bg-blue-50 text-blue-700 text-sm">Use the sidebar to navigate.</div>
+    </div>
+  </aside>
+
+  <section class="row-start-2 row-end-3 p-4 lg:p-6 overflow-auto">
+    <router-outlet></router-outlet>
+  </section>
+</div>
+
+
