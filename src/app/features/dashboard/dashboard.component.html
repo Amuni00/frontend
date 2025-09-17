@@ -8,6 +8,7 @@
       <input placeholder="Search…" class="px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
       <button class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">New Task</button>
       <div class="h-8 w-8 rounded-full bg-gray-200"></div>
+      <button class="px-3 py-2 rounded bg-gray-100 hover:bg-gray-200" (click)="logout()">Logout</button>
     </div>
   </header>
 
@@ -15,6 +16,7 @@
     <div class="p-4 text-xs uppercase text-gray-500">Navigation</div>
     <ul class="px-2 space-y-1">
       <li><a routerLink="tasks" routerLinkActive="!bg-blue-50 !text-blue-700" class="flex items-center gap-2 px-3 py-2 rounded text-gray-700 hover:bg-gray-100">📋 <span>Tasks</span></a></li>
+      <li><a routerLink="task-cards" routerLinkActive="!bg-blue-50 !text-blue-700" class="flex items-center gap-2 px-3 py-2 rounded text-gray-700 hover:bg-gray-100">🗂️ <span>Task Details</span></a></li>
       <li><a routerLink="users" routerLinkActive="!bg-blue-50 !text-blue-700" class="flex items-center gap-2 px-3 py-2 rounded text-gray-700 hover:bg-gray-100">👥 <span>Users</span></a></li>
       <li><a routerLink="settings" routerLinkActive="!bg-blue-50 !text-blue-700" class="flex items-center gap-2 px-3 py-2 rounded text-gray-700 hover:bg-gray-100">⚙️ <span>Settings</span></a></li>
     </ul>

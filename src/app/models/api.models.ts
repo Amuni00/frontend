@@ -29,8 +29,11 @@ export interface TaskDto {
   status?: string;
   dueDate?: string;
   priority?: string;
+  creatorId?: number; // added for filtering by creator
   creatorName?: string;
+  assigneeId?: number; // useful for assignment operations
   assigneeName?: string;
+  remark?: string;
 }
 
 

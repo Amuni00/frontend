@@ -13,21 +13,21 @@ import { NgFor, NgIf } from '@angular/common';
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label class="block text-sm mb-1">First name</label>
-        <input formControlName="firstName" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input formControlName="firstName" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
         <label class="block text-sm mb-1">Last name</label>
-        <input formControlName="lastName" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input formControlName="lastName" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label class="block text-sm mb-1">Username</label>
-        <input formControlName="username" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input formControlName="username" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
         <label class="block text-sm mb-1">Email</label>
-        <input type="email" formControlName="email" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input type="email" formControlName="email" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -37,14 +37,14 @@ import { NgFor, NgIf } from '@angular/common';
       </div>
       <div>
         <label class="block text-sm mb-1">Role</label>
-        <select formControlName="roleId" class="w-full px-3 py-2 border rounded">
+        <select formControlName="roleId" required class="w-full px-3 py-2 border rounded">
           <option *ngFor="let r of roles" [value]="r.id ?? 0">{{ r.name }}</option>
         </select>
       </div>
     </div>
     <div *ngIf="data === null || data === undefined">
       <label class="block text-sm mb-1">Password</label>
-      <input type="password" formControlName="password" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <input type="password" formControlName="password" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
     </div>
     <div class="flex items-center gap-2 justify-end">
       <button type="button" class="px-3 py-2 rounded bg-gray-100" (click)="cancel.emit()">Cancel</button>
@@ -90,7 +90,7 @@ export class UserFormComponent implements OnInit {
     }
   }
   save() {
-    if (this.form.invalid) return;
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading = true;
     const payload = {
       firstName: this.form.value.firstName,
@@ -101,10 +101,11 @@ export class UserFormComponent implements OnInit {
       password: this.form.value.password,
       role: { id: this.form.value.roleId }
     } as any;
-    const obs = this.data?.id ? this.api.updateUser(this.data.id, payload) : this.api.createUser(payload);
+    const isUpdate = !!this.data?.id;
+    const obs = isUpdate ? this.api.updateUser(this.data.id, payload) : this.api.createUser(payload);
     obs.subscribe({
-      next: () => this.closed.emit('saved'),
-      error: () => this.loading = false,
+      next: () => { this.closed.emit('saved'); },
+      error: () => { this.loading = false; },
       complete: () => { this.loading = false; this.loadUser() }
     });
   }

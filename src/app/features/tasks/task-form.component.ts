@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
+import { ToastService } from '../../shared/toast/toast.service';
 
 @Component({
   selector: 'app-task-form',
@@ -10,7 +11,7 @@ import { ApiService } from '../../core/api.service';
   <form [formGroup]="form" class="grid gap-4">
     <div>
       <label class="block text-sm mb-1">Title</label>
-      <input formControlName="title" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <input formControlName="title" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
     </div>
     <div>
       <label class="block text-sm mb-1">Description</label>
@@ -19,24 +20,17 @@ import { ApiService } from '../../core/api.service';
     <div class="grid grid-cols-3 gap-3">
       <div>
         <label class="block text-sm mb-1">Due date</label>
-        <input type="date" formControlName="dueDate" class="w-full px-3 py-2 border rounded" />
+        <input type="date" formControlName="dueDate" required class="w-full px-3 py-2 border rounded" [attr.min]="todayString" />
       </div>
       <div>
         <label class="block text-sm mb-1">Priority</label>
-        <select formControlName="priority" class="w-full px-3 py-2 border rounded">
+        <select formControlName="priority" required class="w-full px-3 py-2 border rounded">
           <option value="LOW">LOW</option>
           <option value="MEDIUM">MEDIUM</option>
           <option value="HIGH">HIGH</option>
         </select>
       </div>
-      <div>
-        <label class="block text-sm mb-1">Status</label>
-        <select formControlName="status" class="w-full px-3 py-2 border rounded">
-          <option value="PENDING">PENDING</option>
-          <option value="IN_PROGRESS">IN_PROGRESS</option>
-          <option value="CLOSED">CLOSED</option>
-        </select>
-      </div>
+      
     </div>
     <div class="flex items-center gap-2 justify-end">
       <button type="button" class="px-3 py-2 rounded bg-gray-100" (click)="cancel.emit()">Cancel</button>
@@ -51,14 +45,17 @@ export class TaskFormComponent implements OnInit, OnChanges {
   @Output() cancel = new EventEmitter<void>();
   loading = false;
   form: FormGroup = new FormGroup({});
-  constructor(private fb: FormBuilder, private api: ApiService) { }
+  todayString = '';
+	constructor(private fb: FormBuilder, private api: ApiService, private toast: ToastService) { }
   ngOnInit() {
+    const today = new Date();
+    this.todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     this.form = this.fb.group({
       title: ['', Validators.required],
       description: [''],
-      dueDate: [''],
+      dueDate: ['', [Validators.required, this.nonPastDateValidator.bind(this)]],
       // creator: [1],
-      priority: ['MEDIUM'],
+      priority: ['MEDIUM', Validators.required],
       status: ['OPEN']
     });
     this.prefillFromInput();
@@ -82,14 +79,20 @@ export class TaskFormComponent implements OnInit, OnChanges {
     });
   }
   save() {
-    if (this.form.invalid) return;
-    const formVal = { ...this.form.value, creator: { id: 1 } }
+    if (this.form.invalid) { this.form.markAllAsTouched(); this.toast.show('Please fill all required fields', 'error', 2000); return; }
+    const userIdStr = localStorage.getItem('userId');
+    const creatorId = userIdStr ? parseInt(userIdStr, 10) : null;
+    const formVal = {
+      ...this.form.value,
+      ...(creatorId != null ? { creator: { id: creatorId } } : {})
+    };
 
     console.log(formVal);
     this.loading = true;
-    const obs = this.data?.id ? this.api.updateTask(this.data.id, formVal) : this.api.createTask(formVal);
-    obs.subscribe({
-      next: () => this.closed.emit('saved'),
+		const isUpdate = !!this.data?.id;
+		const obs = isUpdate ? this.api.updateTask(this.data.id, formVal) : this.api.createTask(formVal);
+		obs.subscribe({
+			next: () => { this.toast.show(isUpdate ? 'Task updated successfully' : 'Task created successfully', 'success', 2000); this.closed.emit('saved'); },
       error: (err) => {
         if (err?.type === 'validation' && err.payload) {
           Object.keys(err.payload).forEach(field => {
@@ -101,6 +104,16 @@ export class TaskFormComponent implements OnInit, OnChanges {
       },
       complete: () => this.loading = false
     });
+  }
+
+  private nonPastDateValidator(control: any) {
+    const value = control?.value as string;
+    if (!value) return null;
+    const selected = new Date(value);
+    selected.setHours(0,0,0,0);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    return selected < today ? { pastDate: true } : null;
   }
 }
 

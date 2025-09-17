@@ -1,4 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { NgIf, CommonModule, DatePipe, NgClass } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { TaskDto, User } from '../../models/api.models';
@@ -27,15 +28,38 @@ export class TaskListComponent implements OnInit {
 
   displayedColumns = ['id', 'title', 'assigneeName', 'status', "Due Date", 'Assign', "Actions"];
 
-  constructor(private api: ApiService, private toast: ToastService, private dialog: MatDialog) { }
+  constructor(private api: ApiService, private toast: ToastService, private dialog: MatDialog, private router: Router) { }
 
   ngOnInit() { this.load(); }
+
+  isSupportView(): boolean { return this.router.url.startsWith('/support'); }
 
   load() {
     this.loading.set(true);
     this.error.set(null);
     this.api.getAllTasks().subscribe({
-      next: (r) => { this.tasks.set(r); console.log(r) },
+      next: (r) => {
+        const userIdStr = localStorage.getItem('userId');
+        const currentUserId = userIdStr ? parseInt(userIdStr, 10) : null;
+        const isSupport = this.router.url.startsWith('/support');
+        const isManager = this.router.url.startsWith('/manager');
+        let filtered = r || [];
+        if (currentUserId != null) {
+          if (isSupport) {
+            filtered = (r || []).filter((t: any) => t?.assigneeId === currentUserId);
+          } else if (isManager) {
+            filtered = (r || []).filter((t: any) => t?.creatorId === currentUserId);
+          }
+        }
+        this.tasks.set(filtered as any);
+        if (isSupport) {
+          console.log('Support TaskList tasks (filtered by assigneeId):', filtered);
+        } else if (isManager) {
+          console.log('Manager TaskList tasks (filtered by creatorId):', filtered);
+        } else {
+          console.log('TaskList tasks (no role-specific filter):', filtered);
+        }
+      },
       error: (e) => { console.error(e); this.error.set('Failed to load tasks.'); },
       complete: () => this.loading.set(false)
     });
@@ -52,7 +76,7 @@ export class TaskListComponent implements OnInit {
   }
 
   openCreate() { this.editingTask = null; this.showForm.set(true); if (this.users().length === 0) this.loadUsers(); }
-  closeForm(result?: 'saved' | 'closed') { this.showForm.set(false); if (result === 'saved') this.load(); }
+  closeForm(result?: 'saved' | 'closed') { this.showForm.set(false); if (result === 'saved') { this.load(); } }
   editTask(task: TaskDto) { this.editingTask = task; this.showForm.set(true); }
   openAssign(task: TaskDto) {
     if (!task.id) return;
@@ -64,8 +88,8 @@ export class TaskListComponent implements OnInit {
     if (!confirm('Delete this task?')) return;
     this.loading.set(true);
     this.api.deleteTask(id).subscribe({
-      next: () => this.load(),
-      error: () => { this.loading.set(false); this.error.set('Delete failed.'); }
+      next: () => { this.toast.show('Task deleted successfully', 'success', 2000); this.load(); },
+      error: (e) => { this.loading.set(false); this.error.set('Delete failed.'); console.error('Delete error', e); }
     });
   }
 

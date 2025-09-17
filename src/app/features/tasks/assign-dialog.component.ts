@@ -51,8 +51,8 @@ export class AssignDialogComponent implements OnInit {
     loadUsers() {
         this.usersLoading.set(true);
         this.usersError.set(null);
-        this.api.getAllUsers().subscribe({
-            next: (list) => this.users.set(list || []),
+        this.api.getSupportUsers().subscribe({
+            next: (list) => this.users.set(list as User[]),
             error: () => { this.usersError.set('Failed to load users.'); this.usersLoading.set(false); },
             complete: () => this.usersLoading.set(false)
         });

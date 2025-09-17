@@ -16,22 +16,30 @@ export class ApiService {
   // Tasks
   getAllTasks(): Observable<TaskDto[]> {
     // this.toast.show('Fetching tasks...', 'info', 1200);
-    return this.http.get<TaskDto[]>(`${this.base}/get-tasks`);
+    return this.http.get<TaskDto[]>(`${this.base}/task/get-tasks`);
+  }
+
+  addTaskRemark(id: number, remark: string) {
+    this.toast.show('Submitting remark...', 'info', 1200);
+    return this.http.post(`${this.base}/task/tasks/${id}/remarks`, { remark }, { responseType: 'text' as 'json' });
+  }
+
+  completeTask(id: number, remark: string) {
+    this.toast.show('Completing task...', 'info', 1200);
+    return this.http.put(`${this.base}/task/complete-task/${id}`, { remark }, { responseType: 'text' as 'json' });
   }
 
   createTask(payload: Task): Observable<any> {
-    this.toast.show('Creating task...', 'info', 1200);
-    return this.http.post(`${this.base}/create-task`, payload);
+    return this.http.post(`${this.base}/task/create-task`, payload, { responseType: 'text' as 'json' });
   }
 
   updateTask(id: number, payload: Task): Observable<any> {
-    this.toast.show('Updating task...', 'info', 1200);
-    return this.http.put(`${this.base}/update-task/${id}`, payload);
+    return this.http.put(`${this.base}/task/update-task/${id}`, payload, { responseType: 'text' as 'json' });
   }
 
   deleteTask(id: number): Observable<any> {
     this.toast.show('Deleting task...', 'info', 1200);
-    return this.http.delete(`${this.base}/delete-task/${id}`);
+    return this.http.delete(`${this.base}/task/delete-task/${id}`, { responseType: 'text' as 'json' });
   }
 
   assignTask(id: number, assignee: number) {
@@ -40,7 +48,7 @@ export class ApiService {
     const assigneeVal = {
       assignee
     }
-    return this.http.put(`${this.base}/assign-task/${id}`, assigneeVal);
+    return this.http.put(`${this.base}/task/assign-task/${id}`, assigneeVal);
   }
 
   // Users
@@ -50,23 +58,26 @@ export class ApiService {
   }
 
   createUser(payload: User): Observable<any> {
-    //  this.toast.show('Creating user...', 'info', 1200);
-    return this.http.post(`${this.base}/admin/register-user`, payload);
+    this.toast.show('Creating user...', 'info', 1200);
+    return this.http.post(`${this.base}/admin/register-user`, payload, { responseType: 'text' as 'json' });
   }
 
   updateUser(id: number, payload: User) {
-    // this.toast.show('Updating user...', 'info', 1200);
-    return this.http.put(`${this.base}/admin/update-user/${id}`, payload);
+    this.toast.show('Updating user...', 'info', 1200);
+    return this.http.put(`${this.base}/admin/update-user/${id}`, payload, { responseType: 'text' as 'json' });
   }
 
   deleteUser(id: number) {
-    // this.toast.show('Deleting user...', 'info', 1200);
-    return this.http.delete(`${this.base}/admin/delete-user/${id}`);
+    this.toast.show('Deleting user...', 'info', 1200);
+    return this.http.delete(`${this.base}/admin/delete-user/${id}`, { responseType: 'text' as 'json' });
   }
 
   getRoles() {
     // this.toast.show('Fetching roles...', 'info', 1200);
-    return this.http.get<Role[]>(`${this.base}/get-roles`);
+    return this.http.get<Role[]>(`${this.base}/admin/get-roles`);
+  }
+  getSupportUsers(){
+    return this.http.get(`${this.base}/admin/get-support-users`);
   }
 }
 

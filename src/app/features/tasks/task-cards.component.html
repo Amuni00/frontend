@@ -1,0 +1,51 @@
+<div class="space-y-4">
+  <div class="flex items-center justify-between">
+    <h2 class="text-2xl font-semibold">Task Cards</h2>
+    <button class="px-3 py-2 rounded bg-gray-100 hover:bg-gray-200" (click)="load()">Refresh</button>
+  </div>
+
+  <div *ngIf="error()" class="p-3 rounded bg-red-50 text-red-700">{{ error() }}</div>
+  <div *ngIf="loading()" class="text-gray-500">Loading...</div>
+
+  <div *ngIf="!loading() && tasks().length === 0" class="p-6 text-center text-gray-500">
+    No tasks found.
+  </div>
+
+  <div *ngIf="!loading() && tasks().length > 0" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="p-4 bg-white rounded-lg shadow border" *ngFor="let t of tasks()">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="text-sm text-gray-500">#{{ t.id }}</div>
+          <div class="text-lg font-medium">{{ t.title }}</div>
+        </div>
+        <span class="px-2 py-1 rounded text-xs" [ngClass]="{
+          'bg-amber-100 text-amber-800': t.status === 'PENDING',
+          'bg-green-100 text-green-700': t.status === 'COMPLETED',
+          'bg-blue-100 text-blue-800': t.status === 'IN_PROGRESS'
+        }">{{ t.status }}</span>
+      </div>
+      <div class="mt-1 text-sm text-gray-600" *ngIf="t.description">{{ t.description }}</div>
+      <div class="mt-1 text-sm text-gray-500">Due: {{ t.dueDate | date:'mediumDate' }}</div>
+      <div class="mt-1 text-sm text-gray-500">Assignee: {{ t.assigneeName || '—' }}</div>
+      <div class="mt-1 text-sm text-gray-500">Priority: {{ t.priority }}</div>
+      <div class="mt-1 text-sm text-gray-500">Remark: {{ t.remark }}</div>
+
+      <div class="mt-4" *ngIf="!isManagerView() && t.status !== 'COMPLETED'">
+        <label class="block text-sm font-medium mb-1">Add Remark</label>
+        <input
+          class="w-full px-3 py-2 bg-white border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+          [value]="remarks()[t.id || 0] || ''"
+          (input)="setRemark(t.id, ($any($event.target)).value)"
+          placeholder="Write a short remark" />
+        <button
+          class="mt-2 px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+          [disabled]="submittingId() === t.id"
+          (click)="submitRemark(t.id)">
+          {{ submittingId() === t.id ? 'Submitting…' : 'Complete Task' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+

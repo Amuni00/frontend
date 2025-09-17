@@ -1,33 +1,48 @@
 <div class="space-y-4">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div
+    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+  >
     <h2 class="text-2xl font-semibold">Tasks</h2>
-    <div class="flex items-center gap-2">
-      <input placeholder="Search tasks…" class="px-3 py-2 bg-white border rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      <select class="px-3 py-2 bg-white border rounded">
-        <option value="">All Status</option>
-        <option>OPEN</option>
-        <option>IN_PROGRESS</option>
-        <option>CLOSED</option>
-      </select>
-      <button appCursorRule="pointer" class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700" (click)="openCreate()">New Task</button>
+    <div class="flex items-center gap-2" *ngIf="!isSupportView()">
+      <button
+        appCursorRule="pointer"
+        class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
+        (click)="openCreate()"
+      >
+        New Task
+      </button>
     </div>
   </div>
 
   <div class="p-3 sm:p-4 bg-white rounded-lg shadow">
-    <div *ngIf="error()" class="mb-3 p-3 rounded bg-red-50 text-red-700">{{ error() }}</div>
+    <div *ngIf="error()" class="mb-3 p-3 rounded bg-red-50 text-red-700">
+      {{ error() }}
+    </div>
     <div *ngIf="showForm()" class="mb-4 border rounded p-4 bg-blue-50">
-      <app-task-form [data]="editingTask" (closed)="closeForm($event)" (cancel)="closeForm()"></app-task-form>
+      <app-task-form
+        [data]="editingTask"
+        (closed)="closeForm($event)"
+        (cancel)="closeForm()"
+      ></app-task-form>
     </div>
     <div *ngIf="loading()" class="text-gray-500">Loading...</div>
 
-    <div *ngIf="!loading() && tasks().length === 0" class="p-6 text-center text-gray-500">
+    <div
+      *ngIf="!loading() && tasks().length === 0"
+      class="p-6 text-center text-gray-500"
+    >
       No tasks found.
     </div>
     <div *ngIf="!loading() && tasks().length > 0" class="overflow-x-auto">
       <table class="min-w-full">
         <thead class="bg-gray-50">
           <tr>
-            <th class="text-left p-3 text-xs font-semibold uppercase tracking-wide text-gray-600" *ngFor="let c of displayedColumns">{{ c }}</th>
+            <th
+              class="text-left p-3 text-xs font-semibold uppercase tracking-wide text-gray-600"
+              *ngFor="let c of displayedColumns"
+            >
+              {{ c }}
+            </th>
           </tr>
         </thead>
         <tbody class="divide-y">
@@ -35,24 +50,46 @@
             <td class="p-3">{{ t.id }}</td>
             <td class="p-3">
               <div class="font-medium">{{ t.title }}</div>
-              <div class="text-xs text-gray-500">due {{ t.dueDate | date:'mediumDate' }}</div>
+              <div class="text-xs text-gray-500">
+                due {{ t.dueDate | date : "mediumDate" }}
+              </div>
             </td>
-            <td class="p-3">{{ t.assigneeName || '—' }}</td>
+            <td class="p-3">{{ t.assigneeName || "—" }}</td>
             <td class="p-3">
-              <span class="px-2 py-1 rounded text-xs" [ngClass]="{
+              <span
+                class="px-2 py-1 rounded text-xs"
+                [ngClass]="{
                 'bg-amber-100 text-amber-800': t.status === 'PENDING',
                 'bg-green-100 text-green-700': t.status === 'COMPLETED',
                 'bg-blue-100 text-blue-800': t.status === 'IN_PROGRESS',
-              }">{{ t.status }}</span>
-            </td> 
-            <td class="p-3">{{ t.dueDate | date:'mediumDate' }}</td>
+              }"
+                >{{ t.status }}</span
+              >
+            </td>
+            <td class="p-3">{{ t.dueDate | date : "mediumDate" }}</td>
             <td class="p-3">
-              <button class="px-2 py-1 rounded bg-gray-100 hover:bg-gray-200" (click)="openAssign(t)">Assign to user</button>
+              <button
+              *ngIf="t.status !== 'COMPLETED'"
+                class="px-2 py-1 rounded bg-gray-100 hover:bg-gray-200"
+                (click)="openAssign(t)"
+              >
+                Assign to Support
+              </button>
             </td>
             <td class="p-3">
-              <div class="flex items-center gap-2">
-                <button class="px-2 py-1 text-blue-600 hover:underline" (click)="editTask(t)">Edit</button>
-                <button class="px-2 py-1 text-red-600 hover:underline" (click)="deleteTask(t.id)">Delete</button>
+              <div class="flex items-center gap-2" *ngIf="t.status === 'DRAFT'">
+                <button
+                  class="px-2 py-1 text-blue-600 hover:underline"
+                  (click)="editTask(t)"
+                >
+                  Edit
+                </button>
+                <button
+                  class="px-2 py-1 text-red-600 hover:underline"
+                  (click)="deleteTask(t.id)"
+                >
+                  Delete
+                </button>
               </div>
             </td>
           </tr>
@@ -61,5 +98,3 @@
     </div>
   </div>
 </div>
-
-

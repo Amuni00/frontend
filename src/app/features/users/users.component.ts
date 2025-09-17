@@ -92,7 +92,7 @@ export class UsersComponent implements OnInit {
     this.api.deleteUser(id).subscribe({
       next: () => this.load(),
       error: () => { this.loading.set(false); this.error.set('Delete failed.'); },
-      complete: () => this.load()
+      complete: () => this.loading.set(false)
     });
   }
 }
