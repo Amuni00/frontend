@@ -26,7 +26,8 @@
       </div>
       <div class="mt-1 text-sm text-gray-600" *ngIf="t.description">{{ t.description }}</div>
       <div class="mt-1 text-sm text-gray-500">Due: {{ t.dueDate | date:'mediumDate' }}</div>
-      <div class="mt-1 text-sm text-gray-500">Assignee: {{ t.assigneeName || '—' }}</div>
+      <div class="mt-1 text-sm text-gray-500" *ngIf="isManagerView()">Assignee: {{ t.assigneeName || '—' }}</div>
+      <div class="mt-1 text-sm text-gray-500" *ngIf="!isManagerView()">Creator: {{t.creatorName}}</div>
       <div class="mt-1 text-sm text-gray-500">Priority: {{ t.priority }}</div>
       <div class="mt-1 text-sm text-gray-500">Remark: {{ t.remark }}</div>
 

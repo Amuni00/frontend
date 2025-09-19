@@ -6,13 +6,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/login.component').then((m) => m.LoginComponent),
   },
-  {
-    path: 'register',
-    loadComponent: () =>
-      import('./features/auth/register.component').then(
-        (m) => m.RegisterComponent
-      ),
-  },
+  // {
+  //   path: 'register',
+  //   loadComponent: () =>
+  //     import('./features/auth/register.component').then(
+  //       (m) => m.RegisterComponent
+  //     ),
+  // },
   {
     path: 'admin',
     loadComponent: () =>
@@ -22,7 +22,7 @@ export const routes: Routes = [
       () => import('./core/guards/role.guard').then((m) => m.adminGuard),
     ],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'tasks' },
+      // { path: '', pathMatch: 'full', redirectTo: 'tasks' },
       { path: '', pathMatch: 'full', redirectTo: 'users' },
       {
         path: 'users',

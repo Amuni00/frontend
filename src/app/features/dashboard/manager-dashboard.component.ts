@@ -101,14 +101,14 @@ export class ManagerDashboardComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loadStats();
+    this.loadTasks();
   }
 
   logout() {
     this.auth.logout();
   }
 
-  loadStats() {
+  loadTasks() {
     // Load task stats for manager
     this.api.getAllTasks().subscribe((tasks) => {
       const currentUserId = this.currentUser()?.id;
